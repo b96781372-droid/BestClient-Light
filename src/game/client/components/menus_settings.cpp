@@ -51,6 +51,7 @@ void CMenus::RenderSettings(CUIRect MainView)
 		Localize("Sound"),
 		Localize("DDNet"),
 		Localize("Assets"),
+		Localize("WANTED"),
 		Localize("Credits")};
 	static CButtonContainer s_aTabButtons[SETTINGS_LENGTH];
 
@@ -115,7 +116,12 @@ void CMenus::RenderSettings(CUIRect MainView)
 		GameClient()->m_MenuBackground.ChangePosition(CMenuBackground::POS_SETTINGS_ASSETS);
 		RenderSettingsAssets(MainView);
 	}
-	else if(g_Config.m_UiSettingsPage == SETTINGS_CREDITS)
+	else if(g_Config.m_UiSettingsPage == SETTINGS_WANTED)
+		{
+			GameClient()->m_MenuBackground.ChangePosition(CMenuBackground::POS_SETTINGS_ASSETS);
+			RenderSettingsWanted(MainView);
+		}
+		else if(g_Config.m_UiSettingsPage == SETTINGS_CREDITS)
 	{
 		GameClient()->m_MenuBackground.ChangePosition(CMenuBackground::POS_SETTINGS_CREDITS);
 		RenderSettingsCredits(MainView);
@@ -400,4 +406,76 @@ bool CMenus::RenderHslaScrollbars(CUIRect *pRect, unsigned int *pColor, bool Alp
 		*pColor = Color.Pack(Alpha);
 	}
 	return PrevPackedColor != *pColor;
+}
+
+void CMenus::RenderSettingsWanted(CUIRect MainView)
+{
+        static int s_SelectedSection = 0;
+        static int s_SelectedProfile = 0;
+        static CButtonContainer s_aSectionButtons[5];
+        static CButtonContainer s_aProfileButtons[4];
+        static const char *apSections[] = {"AVOID", "VISUALS", "AIM", "MISC", "SETTINGS"};
+        static const char *apProfiles[] = {"Legit", "Blatant", "Basic", "Fent Bot"};
+
+        CUIRect TabBar, Button;
+        Ui()->DoLabel(&MainView, "WANTED CLIENT", 24.0f, TEXTALIGN_TL);
+        MainView.HSplitTop(38.0f, nullptr, &MainView);
+        MainView.HSplitTop(30.0f, &TabBar, &MainView);
+        const float TabWidth = TabBar.w / 5.0f;
+        const ColorRGBA WantedTabInactive(0.12f, 0.12f, 0.14f, 0.95f);
+        const ColorRGBA WantedTabActive(0.45f, 0.02f, 0.04f, 1.0f);
+        const ColorRGBA WantedTabHover(0.65f, 0.04f, 0.06f, 1.0f);
+
+        for(int i = 0; i < 5; i++)
+        {
+                TabBar.VSplitLeft(TabWidth, &Button, &TabBar);
+                const int Corners = i == 0 ? IGraphics::CORNER_L : (i == 4 ? IGraphics::CORNER_R : IGraphics::CORNER_NONE);
+                if(DoButton_MenuTab(&s_aSectionButtons[i], apSections[i], s_SelectedSection == i, &Button, Corners, nullptr, &WantedTabInactive, &WantedTabActive, &WantedTabHover, 4.0f))
+                        s_SelectedSection = i;
+        }
+
+        MainView.HSplitTop(20.0f, nullptr, &MainView);
+        if(s_SelectedSection == 0)
+        {
+                Ui()->DoLabel(&MainView, "AVOID - visual profiles only", 18.0f, TEXTALIGN_TL);
+                MainView.HSplitTop(30.0f, nullptr, &MainView);
+                const float ProfileWidth = MainView.w / 4.0f;
+                for(int i = 0; i < 4; i++)
+                {
+                        MainView.VSplitLeft(ProfileWidth, &Button, &MainView);
+                        const int Corners = i == 0 ? IGraphics::CORNER_L : (i == 3 ? IGraphics::CORNER_R : IGraphics::CORNER_NONE);
+                        if(DoButton_MenuTab(&s_aProfileButtons[i], apProfiles[i], s_SelectedProfile == i, &Button, Corners, nullptr, &WantedTabInactive, &WantedTabActive, &WantedTabHover, 4.0f))
+                                s_SelectedProfile = i;
+                }
+                MainView.HSplitTop(16.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, "Selected profile affects appearance only.", 14.0f, TEXTALIGN_TL);
+        }
+        else if(s_SelectedSection == 1)
+        {
+                CUIRect LeftView, RightView;
+                MainView.VSplitMid(&LeftView, &RightView, 20.0f);
+                const float LineSize = 20.0f;
+                Ui()->DoLabel(&LeftView, "HUD", 20.0f, TEXTALIGN_TL);
+                LeftView.HSplitTop(30.0f, nullptr, &LeftView);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhud, Localize("Show ingame HUD"), &g_Config.m_ClShowhud, &LeftView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudHealthAmmo, Localize("Show health, shields and ammo"), &g_Config.m_ClShowhudHealthAmmo, &LeftView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudScore, Localize("Show score"), &g_Config.m_ClShowhudScore, &LeftView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowLocalTimeAlways, Localize("Show local time always"), &g_Config.m_ClShowLocalTimeAlways, &LeftView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudSpectatorCount, Localize("Show number of spectators"), &g_Config.m_ClShowhudSpectatorCount, &LeftView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudDummyActions, Localize("Show dummy actions"), &g_Config.m_ClShowhudDummyActions, &LeftView, LineSize);
+                Ui()->DoLabel(&RightView, "DDRace HUD", 20.0f, TEXTALIGN_TL);
+                RightView.HSplitTop(30.0f, nullptr, &RightView);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudDDRace, Localize("Show DDRace HUD"), &g_Config.m_ClShowhudDDRace, &RightView, LineSize);
+                if(g_Config.m_ClShowhudDDRace)
+                        DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudJumpsIndicator, Localize("Show jumps indicator"), &g_Config.m_ClShowhudJumpsIndicator, &RightView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudPlayerPosition, Localize("Show player position"), &g_Config.m_ClShowhudPlayerPosition, &RightView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudPlayerSpeed, Localize("Show player speed"), &g_Config.m_ClShowhudPlayerSpeed, &RightView, LineSize);
+                DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_ClShowhudPlayerAngle, Localize("Show player target angle"), &g_Config.m_ClShowhudPlayerAngle, &RightView, LineSize);
+        }
+        else if(s_SelectedSection == 2)
+                Ui()->DoLabel(&MainView, "AIM - crosshair appearance and display settings only.", 16.0f, TEXTALIGN_TL);
+        else if(s_SelectedSection == 3)
+                Ui()->DoLabel(&MainView, "MISC - additional client interface options.", 16.0f, TEXTALIGN_TL);
+        else
+                Ui()->DoLabel(&MainView, "SETTINGS - WANTED client preferences.", 16.0f, TEXTALIGN_TL);
 }

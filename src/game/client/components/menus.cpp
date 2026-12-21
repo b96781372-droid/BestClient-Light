@@ -506,7 +506,8 @@ void CMenus::RenderMenubar(CUIRect Box, IClient::EClientState ClientState)
 
 		Box.VSplitLeft(33.0f, &Button, &Box);
 
-		bool GotNewsOrUpdate = false;
+
+                bool GotNewsOrUpdate = false;
 
 #if defined(CONF_AUTOUPDATE)
 		int State = Updater()->GetCurrentState();
@@ -1232,7 +1233,7 @@ void CMenus::RenderPopupFullscreen(CUIRect Screen)
 	}
 	else if(m_Popup == POPUP_FIRST_LAUNCH)
 	{
-		pTitle = Localize("Welcome to DDNet");
+		pTitle = Localize("Welcome to WANTED");
 		str_format(aBuf, sizeof(aBuf), "%s\n\n%s\n\n%s\n\n%s",
 			Localize("DDraceNetwork is a cooperative online game where the goal is for you and your group of tees to reach the finish line of the map. As a newcomer you should start on Novice servers, which host the easiest maps. Consider the ping to choose a server close to you."),
 			Localize("Use k key to kill (restart), q to pause and watch other players. See settings for other key binds."),
@@ -2433,9 +2434,9 @@ void CMenus::UpdateColors()
 {
 	ms_GuiColor = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_UiColor, true));
 
-	ms_ColorTabbarInactiveOutgame = ColorRGBA(0.0f, 0.0f, 0.0f, 0.25f);
-	ms_ColorTabbarActiveOutgame = ColorRGBA(0.0f, 0.0f, 0.0f, 0.5f);
-	ms_ColorTabbarHoverOutgame = ColorRGBA(1.0f, 1.0f, 1.0f, 0.25f);
+	ms_ColorTabbarInactiveOutgame = ColorRGBA(0.035f, 0.035f, 0.045f, 0.95f);
+	ms_ColorTabbarActiveOutgame = ColorRGBA(0.45f, 0.025f, 0.035f, 0.95f);
+	ms_ColorTabbarHoverOutgame = ColorRGBA(0.75f, 0.035f, 0.045f, 0.85f);
 
 	const float ColorIngameScaleI = 0.5f;
 	const float ColorIngameScaleA = 0.2f;
