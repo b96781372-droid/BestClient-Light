@@ -412,24 +412,24 @@ void CMenus::RenderSettingsWanted(CUIRect MainView)
 {
         static int s_SelectedSection = 0;
         static int s_SelectedProfile = 0;
-        static CButtonContainer s_aSectionButtons[5];
+        static CButtonContainer s_aSectionButtons[6];
         static CButtonContainer s_aProfileButtons[4];
-        static const char *apSections[] = {"AVOID", "VISUALS", "AIM", "MISC", "SETTINGS"};
+        static const char *apSections[] = {"AVOID", "VISUALS", "AIM", "MISC", "TAS", "SETTINGS"};
         static const char *apProfiles[] = {"Legit", "Blatant", "Basic", "Fent Bot"};
 
         CUIRect TabBar, Button;
         Ui()->DoLabel(&MainView, "WANTED CLIENT", 24.0f, TEXTALIGN_TL);
         MainView.HSplitTop(38.0f, nullptr, &MainView);
         MainView.HSplitTop(30.0f, &TabBar, &MainView);
-        const float TabWidth = TabBar.w / 5.0f;
+        const float TabWidth = TabBar.w / 6.0f;
         const ColorRGBA WantedTabInactive(0.12f, 0.12f, 0.14f, 0.95f);
         const ColorRGBA WantedTabActive(0.45f, 0.02f, 0.04f, 1.0f);
         const ColorRGBA WantedTabHover(0.65f, 0.04f, 0.06f, 1.0f);
 
-        for(int i = 0; i < 5; i++)
+        for(int i = 0; i < 6; i++)
         {
                 TabBar.VSplitLeft(TabWidth, &Button, &TabBar);
-                const int Corners = i == 0 ? IGraphics::CORNER_L : (i == 4 ? IGraphics::CORNER_R : IGraphics::CORNER_NONE);
+                const int Corners = i == 0 ? IGraphics::CORNER_L : (i == 5 ? IGraphics::CORNER_R : IGraphics::CORNER_NONE);
                 if(DoButton_MenuTab(&s_aSectionButtons[i], apSections[i], s_SelectedSection == i, &Button, Corners, nullptr, &WantedTabInactive, &WantedTabActive, &WantedTabHover, 4.0f))
                         s_SelectedSection = i;
         }
@@ -476,6 +476,16 @@ void CMenus::RenderSettingsWanted(CUIRect MainView)
                 Ui()->DoLabel(&MainView, "AIM - crosshair appearance and display settings only.", 16.0f, TEXTALIGN_TL);
         else if(s_SelectedSection == 3)
                 Ui()->DoLabel(&MainView, "MISC - additional client interface options.", 16.0f, TEXTALIGN_TL);
+        else if(s_SelectedSection == 4)
+        {
+                Ui()->DoLabel(&MainView, "TAS - Tool-Assisted Speedrun", 20.0f, TEXTALIGN_TL);
+                MainView.HSplitTop(35.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, "Record and manage gameplay recordings.", 16.0f, TEXTALIGN_TL);
+                MainView.HSplitTop(25.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, "Recording, playback, save and load will be implemented here.", 14.0f, TEXTALIGN_TL);
+                MainView.HSplitTop(25.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, "Playback is intended for local/offline use.", 14.0f, TEXTALIGN_TL);
+        }
         else
                 Ui()->DoLabel(&MainView, "SETTINGS - WANTED client preferences.", 16.0f, TEXTALIGN_TL);
 }

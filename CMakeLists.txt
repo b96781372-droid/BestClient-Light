@@ -2754,6 +2754,8 @@ if(CLIENT)
     components/spectator.h
     components/statboard.cpp
     components/statboard.h
+    components/tas.cpp
+    components/tas.h
     components/touch_controls.cpp
     components/touch_controls.h
     components/voting.cpp

@@ -67,6 +67,7 @@
 #include "components/sounds.h"
 #include "components/spectator.h"
 #include "components/statboard.h"
+#include "components/tas.h"
 #include "components/touch_controls.h"
 #include "components/voting.h"
 
