@@ -128,6 +128,7 @@ void CGameClient::OnConsoleInit()
 					      &m_Binds,
 					      &m_Binds.m_SpecialBinds,
 					      &m_Controls,
+                                              &m_Tas,
 					      &m_Camera,
 					      &m_MultiView,
 					      &m_Sounds,
@@ -526,10 +527,35 @@ void CGameClient::OnDummySwap()
 
 int CGameClient::OnSnapInput(int *pData, bool Dummy, bool Force)
 {
-	if(!Dummy)
-	{
-		return m_Controls.SnapInput(pData);
-	}
+if(!Dummy)
+{
+    int Size = m_Controls.SnapInput(pData);
+
+    if(m_Tas.GetState() == CTas::EState::RECORDING)
+    {
+        if(Size > 0)
+        {
+            CNetObj_PlayerInput Input;
+            mem_copy(&Input, pData, sizeof(Input));
+            m_Tas.RecordInput(Input);
+        }
+
+        return Size;
+    }
+
+    if(m_Tas.GetState() == CTas::EState::PLAYING)
+    {
+        CNetObj_PlayerInput Input;
+
+        if(m_Tas.GetPlaybackInput(Input))
+        {
+            mem_copy(pData, &Input, sizeof(Input));
+            return sizeof(Input);
+        }
+    }
+
+    return Size;
+}
 	if(m_aLocalIds[!g_Config.m_ClDummy] < 0)
 	{
 		return 0;

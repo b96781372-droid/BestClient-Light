@@ -478,13 +478,117 @@ void CMenus::RenderSettingsWanted(CUIRect MainView)
                 Ui()->DoLabel(&MainView, "MISC - additional client interface options.", 16.0f, TEXTALIGN_TL);
         else if(s_SelectedSection == 4)
         {
+                static CButtonContainer s_StartRecordingButton;
+                static CButtonContainer s_StopRecordingButton;
+                static CButtonContainer s_PlayRecordingButton;
+                static CButtonContainer s_StopPlaybackButton;
+                static CButtonContainer s_SaveRecordingButton;
+                static CButtonContainer s_LoadRecordingButton;
+                static CButtonContainer s_DeleteRecordingButton;
+                static const char *s_pFeedback = "";
+
+                const bool Offline = Client()->State() == IClient::STATE_OFFLINE;
+                const CTas::EState TasState = GameClient()->m_Tas.GetState();
+
                 Ui()->DoLabel(&MainView, "TAS - Tool-Assisted Speedrun", 20.0f, TEXTALIGN_TL);
-                MainView.HSplitTop(35.0f, nullptr, &MainView);
-                Ui()->DoLabel(&MainView, "Record and manage gameplay recordings.", 16.0f, TEXTALIGN_TL);
-                MainView.HSplitTop(25.0f, nullptr, &MainView);
-                Ui()->DoLabel(&MainView, "Recording, playback, save and load will be implemented here.", 14.0f, TEXTALIGN_TL);
-                MainView.HSplitTop(25.0f, nullptr, &MainView);
-                Ui()->DoLabel(&MainView, "Playback is intended for local/offline use.", 14.0f, TEXTALIGN_TL);
+                MainView.HSplitTop(30.0f, nullptr, &MainView);
+
+                const char *pState = "IDLE";
+                if(TasState == CTas::EState::RECORDING)
+                        pState = "RECORDING";
+                else if(TasState == CTas::EState::PLAYING)
+                        pState = "PLAYING";
+
+                Ui()->DoLabel(&MainView, pState, 16.0f, TEXTALIGN_TL);
+
+                char aFrameCount[64];
+                str_format(aFrameCount, sizeof(aFrameCount), "Recorded frames: %d", GameClient()->m_Tas.GetFrameCount());
+                MainView.HSplitTop(24.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, aFrameCount, 14.0f, TEXTALIGN_TL);
+
+                MainView.HSplitTop(12.0f, nullptr, &MainView);
+
+                CUIRect LeftView, RightView, TasButton;
+                MainView.VSplitMid(&LeftView, &RightView, 20.0f);
+
+                Ui()->DoLabel(&LeftView, "RECORDING", 16.0f, TEXTALIGN_TL);
+                LeftView.HSplitTop(28.0f, nullptr, &LeftView);
+
+                LeftView.HSplitTop(32.0f, &TasButton, &LeftView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_StartRecordingButton, "START RECORDING", 0, &TasButton) &&
+                        Offline && TasState == CTas::EState::IDLE)
+                {
+                        GameClient()->m_Tas.StartRecording();
+                        s_pFeedback = "Recording started.";
+                }
+
+                LeftView.HSplitTop(38.0f, &TasButton, &LeftView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_StopRecordingButton, "STOP RECORDING", 0, &TasButton) &&
+                        TasState == CTas::EState::RECORDING)
+                {
+                        GameClient()->m_Tas.StopRecording();
+                        s_pFeedback = "Recording stopped.";
+                }
+
+                LeftView.HSplitTop(38.0f, &TasButton, &LeftView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_PlayRecordingButton, "PLAY RECORDING", 0, &TasButton) &&
+                        Offline && TasState == CTas::EState::IDLE &&
+                        GameClient()->m_Tas.GetFrameCount() > 0)
+                {
+                        GameClient()->m_Tas.StartPlayback();
+                        s_pFeedback = "Playback started.";
+                }
+
+                LeftView.HSplitTop(38.0f, &TasButton, &LeftView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_StopPlaybackButton, "STOP PLAYBACK", 0, &TasButton) &&
+                        TasState == CTas::EState::PLAYING)
+                {
+                        GameClient()->m_Tas.StopPlayback();
+                        s_pFeedback = "Playback stopped.";
+                }
+
+                Ui()->DoLabel(&RightView, "RECORDING FILE", 16.0f, TEXTALIGN_TL);
+                RightView.HSplitTop(28.0f, nullptr, &RightView);
+
+                RightView.HSplitTop(32.0f, &TasButton, &RightView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_SaveRecordingButton, "SAVE RECORDING", 0, &TasButton) &&
+                        TasState == CTas::EState::IDLE)
+                {
+                        s_pFeedback = GameClient()->m_Tas.SaveRecording() ?
+                                "Recording saved." : "Could not save recording.";
+                }
+
+                RightView.HSplitTop(38.0f, &TasButton, &RightView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_LoadRecordingButton, "LOAD RECORDING", 0, &TasButton) &&
+                        TasState == CTas::EState::IDLE)
+                {
+                        s_pFeedback = GameClient()->m_Tas.LoadRecording() ?
+                                "Recording loaded." : "Could not load recording.";
+                }
+
+                RightView.HSplitTop(38.0f, &TasButton, &RightView);
+                Button.VMargin(4.0f, &TasButton);
+                if(DoButton_Menu(&s_DeleteRecordingButton, "DELETE RECORDING", 0, &TasButton) &&
+                        TasState == CTas::EState::IDLE)
+                {
+                        s_pFeedback = GameClient()->m_Tas.DeleteRecording() ?
+                                "Recording deleted." : "Could not delete recording.";
+                }
+
+                MainView.HSplitTop(12.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, s_pFeedback, 14.0f, TEXTALIGN_TL);
+
+                MainView.HSplitTop(22.0f, nullptr, &MainView);
+                Ui()->DoLabel(&MainView, Offline ?
+                        "Offline mode: recording and playback available." :
+                        "Recording and playback are available only offline.",
+                        14.0f, TEXTALIGN_TL);
         }
         else
                 Ui()->DoLabel(&MainView, "SETTINGS - WANTED client preferences.", 16.0f, TEXTALIGN_TL);
